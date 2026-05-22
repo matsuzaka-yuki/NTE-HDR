@@ -9,10 +9,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <Resource Include="Fonts\NotoSansSC-Regular.ttf"/>
+    <Resource Include="Assets\icon.png"/>
   </ItemGroup>
 
 </Project>
