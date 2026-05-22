@@ -1,0 +1,23 @@
+## Build outputs
+bin/
+obj/
+publish/
+
+## User settings
+settings.json
+
+## IDE
+.vs/
+.vscode/
+*.user
+*.suo
+*.cache
+.idea/
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+## OpenCode
+.opencode/
