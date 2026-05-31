@@ -219,6 +219,11 @@ public partial class MainWindow : Window
         }
     }
 
+    private void BtnRenoGuide_Click(object sender, MouseButtonEventArgs e)
+    {
+        new RenoDxGuideWindow().ShowDialog();
+    }
+
     private void ToggleRenoDx_Click(object sender, MouseButtonEventArgs e)
     {
         _renoDxEnabled = !_renoDxEnabled;
