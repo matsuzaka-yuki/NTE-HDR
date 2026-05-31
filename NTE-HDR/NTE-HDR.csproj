@@ -15,6 +15,8 @@
   <ItemGroup>
     <Resource Include="Fonts\NotoSansSC-Regular.ttf"/>
     <Resource Include="Assets\icon.png"/>
+    <EmbeddedResource Include="..\file\d3d12.dll" Link="RenoDx\%(Filename)%(Extension)"/>
+    <EmbeddedResource Include="..\file\renodx-ue-extended.addon64" Link="RenoDx\%(Filename)%(Extension)"/>
   </ItemGroup>
 
 </Project>

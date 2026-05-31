@@ -10,6 +10,7 @@ public partial class MainWindow : Window
 {
     private AppSettings _settings;
     private bool _fileLockEnabled;
+    private bool _renoDxEnabled;
 
     public MainWindow()
     {
@@ -22,7 +23,11 @@ public partial class MainWindow : Window
     {
         TxtPath.Text = _settings.EngineIniPath;
         _fileLockEnabled = _settings.FileLock;
+        _renoDxEnabled = _settings.RenoDxEnabled;
+        TxtGamePath.Text = _settings.GameRootPath;
         UpdateToggleVisual();
+        UpdateRenoToggleVisual();
+        UpdateRenoStatus(!string.IsNullOrEmpty(_settings.GameRootPath) && RenoDxService.IsDeployed(_settings.GameRootPath));
         RefreshStatus();
     }
 
@@ -214,9 +219,118 @@ public partial class MainWindow : Window
         }
     }
 
+    private void ToggleRenoDx_Click(object sender, MouseButtonEventArgs e)
+    {
+        _renoDxEnabled = !_renoDxEnabled;
+        _settings.RenoDxEnabled = _renoDxEnabled;
+        UpdateRenoToggleVisual();
+
+        if (_renoDxEnabled)
+        {
+            var path = TxtGamePath.Text.Trim();
+            if (string.IsNullOrEmpty(path))
+            {
+                ShowMessage("请先选择游戏目录", false);
+                return;
+            }
+            try
+            {
+                RenoDxService.Deploy(path);
+                UpdateRenoStatus(true);
+                ShowMessage("RenoDX 插件已部署", true);
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"部署失败: {ex.Message}", false);
+            }
+        }
+        else
+        {
+            var path = TxtGamePath.Text.Trim();
+            if (!string.IsNullOrEmpty(path) && RenoDxService.IsDeployed(path))
+            {
+                RenoDxService.Undeploy(path);
+                UpdateRenoStatus(false);
+                ShowMessage("RenoDX 插件已取消部署", true);
+            }
+            else
+            {
+                UpdateRenoStatus(false);
+            }
+        }
+    }
+
+    private void BtnBrowseGame_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog
+        {
+            ValidateNames = false,
+            CheckFileExists = false,
+            CheckPathExists = true,
+            FileName = "选择此文件夹",
+            Title = "选择游戏根目录（HT/Binaries/Win64）"
+        };
+
+        if (!string.IsNullOrEmpty(TxtGamePath.Text))
+        {
+            try
+            {
+                var dir = TxtGamePath.Text.Trim();
+                if (System.IO.Directory.Exists(dir))
+                    dialog.InitialDirectory = dir;
+            }
+            catch { }
+        }
+
+        if (dialog.ShowDialog() == true)
+        {
+            var dir = System.IO.Path.GetDirectoryName(dialog.FileName);
+            if (!string.IsNullOrEmpty(dir))
+            {
+                TxtGamePath.Text = dir;
+                _settings.GameRootPath = dir;
+                UpdateRenoStatus(RenoDxService.IsDeployed(dir));
+            }
+        }
+    }
+
+    private void UpdateRenoToggleVisual()
+    {
+        if (_renoDxEnabled)
+        {
+            ToggleRenoDx.Background = new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
+            ToggleRenoThumb.HorizontalAlignment = HorizontalAlignment.Right;
+            ToggleRenoThumb.Margin = new Thickness(0, 2, 2, 2);
+        }
+        else
+        {
+            ToggleRenoDx.Background = new SolidColorBrush(Color.FromRgb(0xDD, 0xDD, 0xDD));
+            ToggleRenoThumb.HorizontalAlignment = HorizontalAlignment.Left;
+            ToggleRenoThumb.Margin = new Thickness(2, 2, 0, 2);
+        }
+    }
+
+    private void UpdateRenoStatus(bool deployed)
+    {
+        if (deployed)
+        {
+            StatusRenoDot.Background = new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
+            TxtStatusReno.Text = "已部署";
+            TxtStatusReno.Foreground = new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
+        }
+        else
+        {
+            StatusRenoDot.Background = new SolidColorBrush(Color.FromRgb(0xCC, 0xCC, 0xCC));
+            TxtStatusReno.Text = "未部署";
+            TxtStatusReno.Foreground = new SolidColorBrush(Color.FromRgb(0xAA, 0xAA, 0xAA));
+        }
+    }
+
     private void SavePath()
     {
         _settings.EngineIniPath = TxtPath.Text.Trim();
+        _settings.GameRootPath = TxtGamePath.Text.Trim();
+        _settings.RenoDxEnabled = _renoDxEnabled;
         _settings.Save();
     }
 

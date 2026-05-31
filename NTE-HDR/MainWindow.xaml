@@ -4,7 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d"
-        Title="NTE HDR" Height="520" Width="440"
+        Title="NTE HDR" Height="700" Width="440"
         Icon="pack://application:,,,/Assets/icon.png"
         WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="NoResize"
@@ -168,6 +168,74 @@
                                     HorizontalAlignment="Right"
                                     Margin="0,2,2,2"/>
                         </Border>
+                    </Grid>
+                </Border>
+
+                <!-- RenoDX Plugin -->
+                <Border x:Name="RenoDxCard" Margin="0,16,0,0" CornerRadius="6" Background="White"
+                        BorderThickness="1" BorderBrush="#E0E0E0" Padding="14,12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Row 0: Title + Toggle -->
+                        <Grid Grid.Row="0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="RenoDX 插件" FontSize="12" FontWeight="SemiBold"
+                                           Foreground="#1A1A1A" FontFamily="pack://application:,,,/Fonts/#萝莉体 第二版"/>
+                                <TextBlock Text="注入 d3d12.dll / renodx-ue-extended.addon64" FontSize="10"
+                                           Foreground="#AAA" FontFamily="pack://application:,,,/Fonts/#萝莉体 第二版" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <Border x:Name="ToggleRenoDx" Grid.Column="1"
+                                    Width="40" Height="22" CornerRadius="11"
+                                    Background="#DDD" Cursor="Hand"
+                                    MouseLeftButtonDown="ToggleRenoDx_Click">
+                                <Border x:Name="ToggleRenoThumb" Width="18" Height="18"
+                                        CornerRadius="9" Background="White"
+                                        HorizontalAlignment="Left"
+                                        Margin="2,2,0,2"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Row 1: Path -->
+                        <Grid Grid.Row="1" Margin="0,12,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtGamePath" Grid.Column="0" FontSize="11" Padding="10,7"
+                                     Background="White" Foreground="#333"
+                                     BorderBrush="#DDD" BorderThickness="1"
+                                     FontFamily="Consolas" CaretBrush="#333"
+                                     VerticalContentAlignment="Center"/>
+                            <Button x:Name="BtnBrowseGame" Grid.Column="1" Content="&#xE8E5;"
+                                    FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                    Margin="6,0,0,0" Padding="12,6"
+                                    Click="BtnBrowseGame_Click" Style="{StaticResource BrowseBtn}"
+                                    ToolTip="浏览文件夹"/>
+                        </Grid>
+
+                        <!-- Row 2: Status -->
+                        <Grid Grid.Row="2" Margin="0,8,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Border x:Name="StatusRenoDot" Grid.Column="0" Width="8" Height="8"
+                                    CornerRadius="4" Background="#CCC" VerticalAlignment="Center"
+                                    Margin="0,0,8,0"/>
+                            <TextBlock x:Name="TxtStatusReno" Grid.Column="1" Text="未部署"
+                                       FontSize="11" Foreground="#AAA"
+                                       FontFamily="pack://application:,,,/Fonts/#萝莉体 第二版" VerticalAlignment="Center"/>
+                        </Grid>
+
                     </Grid>
                 </Border>
             </StackPanel>

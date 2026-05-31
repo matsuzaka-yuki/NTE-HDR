@@ -7,6 +7,8 @@ public class AppSettings
 {
     public string EngineIniPath { get; set; } = HdrConfigService.DefaultPath;
     public bool FileLock { get; set; } = true;
+    public bool RenoDxEnabled { get; set; } = false;
+    public string GameRootPath { get; set; } = @"E:\Neverness To Everness\Client\WindowsNoEditor\HT\Binaries\Win64";
 
     private static readonly string SettingsPath = Path.Combine(
         AppDomain.CurrentDomain.BaseDirectory, "settings.json");
