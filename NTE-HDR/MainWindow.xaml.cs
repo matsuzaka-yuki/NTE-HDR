@@ -227,15 +227,15 @@ public partial class MainWindow : Window
 
         if (_renoDxEnabled)
         {
-            var path = TxtGamePath.Text.Trim();
-            if (string.IsNullOrEmpty(path))
+            var gamePath = TxtGamePath.Text.Trim();
+            if (string.IsNullOrEmpty(gamePath))
             {
                 ShowMessage("请先选择游戏目录", false);
                 return;
             }
             try
             {
-                RenoDxService.Deploy(path);
+                RenoDxService.Deploy(gamePath);
                 UpdateRenoStatus(true);
                 ShowMessage("RenoDX 插件已部署", true);
             }
@@ -246,10 +246,10 @@ public partial class MainWindow : Window
         }
         else
         {
-            var path = TxtGamePath.Text.Trim();
-            if (!string.IsNullOrEmpty(path) && RenoDxService.IsDeployed(path))
+            var gamePath = TxtGamePath.Text.Trim();
+            if (!string.IsNullOrEmpty(gamePath) && RenoDxService.IsDeployed(gamePath))
             {
-                RenoDxService.Undeploy(path);
+                RenoDxService.Undeploy(gamePath);
                 UpdateRenoStatus(false);
                 ShowMessage("RenoDX 插件已取消部署", true);
             }

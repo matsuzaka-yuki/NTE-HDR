@@ -13,7 +13,19 @@ public class HdrConfig
 
 public static class HdrConfigService
 {
-    private static readonly string Header = "[/Script/Engine.RendererSettings]";
+    private static readonly string SysSection = "[SystemSettings]";
+    private static readonly string RenderSection = "[/Script/Engine.RendererSettings]";
+
+    private static readonly string[] SysKeys =
+    [
+        "r.AllowHDR=1",
+        "r.HDR.EnableHDROutput=1",
+        "r.HDR.Display.OutputDevice=3",
+        "r.HDR.Display.ColorGamut=2",
+        "r.HDR.UI.CompositeMode=1",
+    ];
+
+    private const string LutKey = "r.LUT.UpdateEveryFrame=1";
 
     public static string DefaultPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -32,34 +44,34 @@ public static class HdrConfigService
         RemoveReadOnly(filePath);
 
         var lines = File.ReadAllLines(filePath).ToList();
-        RemoveHdrSection(lines);
+        RemoveManagedKeys(lines);
 
-        int insertIndex = lines.Count;
-        for (int i = 0; i < lines.Count; i++)
+        int sysIdx = FindSection(lines, SysSection);
+        if (sysIdx < 0)
         {
-            if (lines[i].Trim() == Header)
-            {
-                insertIndex = i + 1;
-                break;
-            }
+            lines.Add("");
+            lines.Add(SysSection);
+            sysIdx = lines.Count - 1;
         }
+        int ins = sysIdx + 1;
+        while (ins < lines.Count && !lines[ins].Trim().StartsWith('['))
+            ins++;
+        foreach (var key in SysKeys)
+            lines.Insert(ins++, key);
 
-        bool hasSection = lines.Any(l => l.Trim() == Header);
-        if (!hasSection)
+        int renderIdx = FindSection(lines, RenderSection);
+        if (renderIdx < 0)
         {
-            lines.Add(Header);
-            insertIndex = lines.Count;
+            lines.Add("");
+            lines.Add(RenderSection);
+            renderIdx = lines.Count - 1;
         }
+        ins = renderIdx + 1;
+        while (ins < lines.Count && !lines[ins].Trim().StartsWith('['))
+            ins++;
+        if (!lines.Any(l => l.Trim() == LutKey))
+            lines.Insert(ins, LutKey);
 
-        var hdrEntries = new List<string>
-        {
-            $"r.HDR.EnableHDROutput=1",
-            $"r.HDR.UI.Level={config.UILevel:F1}",
-            $"r.HDR.Display.MaxLuminance={config.MaxLuminance:F0}",
-            $"r.HDR.Display.MidLuminance={config.MidLuminance:F0}",
-        };
-
-        lines.InsertRange(insertIndex, hdrEntries);
         WriteAllLinesSafe(filePath, lines);
     }
 
@@ -69,31 +81,65 @@ public static class HdrConfigService
         RemoveReadOnly(filePath);
 
         var lines = File.ReadAllLines(filePath).ToList();
-        RemoveHdrSection(lines);
+        RemoveManagedKeys(lines);
 
-        if (lines.Count > 0 && lines[lines.Count - 1].Trim() == Header)
-            lines.RemoveAt(lines.Count - 1);
+        CleanEmptySection(lines, SysSection);
+        CleanEmptySection(lines, RenderSection);
+
+        WriteAllLinesSafe(filePath, lines);
+    }
+
+    private static void RemoveManagedKeys(List<string> lines)
+    {
+        var managed = new HashSet<string>
+        {
+            "r.AllowHDR",
+            "r.HDR.EnableHDROutput",
+            "r.HDR.Display.OutputDevice",
+            "r.HDR.Display.ColorGamut",
+            "r.HDR.UI.CompositeMode",
+            "r.HDR.UI.Level",
+            "r.HDR.Display.MaxLuminance",
+            "r.HDR.Display.MidLuminance",
+            "r.LUT.UpdateEveryFrame",
+        };
 
         for (int i = lines.Count - 1; i >= 0; i--)
         {
-            if (lines[i].Trim() == Header)
-            {
-                bool hasContentAfter = false;
-                for (int j = i + 1; j < lines.Count; j++)
-                {
-                    if (!string.IsNullOrWhiteSpace(lines[j]))
-                    {
-                        hasContentAfter = true;
-                        break;
-                    }
-                }
-                if (!hasContentAfter)
-                    lines.RemoveAt(i);
-                break;
-            }
+            var t = lines[i].Trim();
+            if (t.StartsWith('[')) continue;
+            var eq = t.IndexOf('=');
+            if (eq > 0 && managed.Contains(t[..eq]))
+                lines.RemoveAt(i);
         }
+    }
 
-        WriteAllLinesSafe(filePath, lines);
+    private static void CleanEmptySection(List<string> lines, string section)
+    {
+        for (int i = 0; i < lines.Count; i++)
+        {
+            if (lines[i].Trim() != section) continue;
+            bool hasContent = false;
+            for (int j = i + 1; j < lines.Count; j++)
+            {
+                if (lines[j].Trim().StartsWith('[')) break;
+                if (!string.IsNullOrWhiteSpace(lines[j]))
+                {
+                    hasContent = true;
+                    break;
+                }
+            }
+            if (!hasContent)
+                lines.RemoveAt(i);
+            break;
+        }
+    }
+
+    private static int FindSection(List<string> lines, string section)
+    {
+        for (int i = 0; i < lines.Count; i++)
+            if (lines[i].Trim() == section) return i;
+        return -1;
     }
 
     public static HdrConfig ReadCurrentConfig(string filePath)
@@ -120,15 +166,6 @@ public static class HdrConfigService
         while (end < content.Length && content[end] != '\r' && content[end] != '\n')
             end++;
         return double.TryParse(content.Substring(start, end - start), out var val) ? val : defaultVal;
-    }
-
-    private static void RemoveHdrSection(List<string> lines)
-    {
-        for (int i = lines.Count - 1; i >= 0; i--)
-        {
-            if (lines[i].TrimStart().StartsWith("r.HDR."))
-                lines.RemoveAt(i);
-        }
     }
 
     public static void SetReadOnly(string filePath)
