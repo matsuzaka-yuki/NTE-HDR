@@ -34,7 +34,7 @@
                         <TextBlock Text="NTE HDR" FontSize="16" FontWeight="Bold"
                                    Foreground="#1A1A1A" VerticalAlignment="Center"
                                    FontFamily="pack://application:,,,/Fonts/#萝莉体 第二版"/>
-                        <TextBlock Text="v1.0" FontSize="10" Foreground="#AAA"
+                        <TextBlock Text="v1.2" FontSize="10" Foreground="#AAA"
                                    VerticalAlignment="Bottom" Margin="6,0,0,3"
                                    FontFamily="pack://application:,,,/Fonts/#萝莉体 第二版"/>
                     </StackPanel>
